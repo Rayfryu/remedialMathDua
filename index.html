@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transformasi Beberapa Titik</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-bottom: 5px solid #d4af37;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 15px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .points-container {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+        }
+
+        .point-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .point-input span {
+            color: #495057;
+            font-weight: 500;
+        }
+
+        .point-input input {
+            width: 80px;
+            padding: 8px 12px;
+            border: 2px solid #ced4da;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .point-input input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        select, input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ced4da;
+            border-radius: 5px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+        }
+
+        select:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-add {
+            background: #28a745;
+            color: white;
+            margin-top: 10px;
+        }
+
+        .btn-add:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .btn-remove {
+            background: #dc3545;
+            color: white;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn-remove:hover {
+            background: #c82333;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .result-container {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .canvas-container {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        canvas {
+            border: 2px solid #dee2e6;
+            background: white;
+            border-radius: 5px;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+        }
+
+        .legend-red {
+            background: #dc3545;
+        }
+
+        .legend-blue {
+            background: #007bff;
+        }
+
+        .canvas-container {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+        }
+
+        .legend-red {
+            background: #dc3545;
+        }
+
+        .legend-blue {
+            background: #007bff;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #6c757d;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .result-text {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #007bff;
+        }
+
+        .result-text h3 {
+            color: #007bff;
+            margin-bottom: 10px;
+        }
+
+        .result-text p {
+            color: #495057;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <svg class="logo" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
+                <path fill="#d4af37" d="M50 10 L30 30 L30 70 L50 90 L70 70 L70 30 Z"/>
+                <circle cx="50" cy="50" r="15" fill="#FFD700"/>
+                <path fill="#8B4513" d="M50 10 L45 20 L55 20 Z"/>
+                <path fill="#8B4513" d="M30 30 L25 35 L30 40 Z"/>
+                <path fill="#8B4513" d="M70 30 L75 35 L70 40 Z"/>
+            </svg>
+            <h1>Transformasi Beberapa Titik</h1>
+        </div>
+
+        <div class="content">
+            <div class="form-group">
+                <label>Masukkan Beberapa Titik (format: (x1,y1), (x2,y2), ...)</label>
+                <div class="points-container" id="pointsContainer">
+                    <div class="point-input">
+                        <span>Titik 1:</span>
+                        <span>(</span>
+                        <input type="number" class="point-x" placeholder="x" value="1">
+                        <span>,</span>
+                        <input type="number" class="point-y" placeholder="y" value="2">
+                        <span>)</span>
+                    </div>
+                </div>
+                <button class="btn btn-add" onclick="addPoint()">+ Tambah Titik</button>
+            </div>
+
+            <div class="form-group">
+                <label>Jenis Transformasi</label>
+                <select id="transformType" onchange="handleTransformChange()">
+                    <option value="translasi">Translasi</option>
+                    <option value="refleksi">Refleksi</option>
+                    <option value="rotasi">Rotasi</option>
+                    <option value="dilatasi">Dilatasi</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="reflectionGroup" style="display: none;">
+                <label>Refleksi</label>
+                <select id="reflectionType" onchange="handleReflectionChange()">
+                    <option value="x">Sumbu X</option>
+                    <option value="y">Sumbu Y</option>
+                    <option value="y=x">Garis y = x</option>
+                    <option value="y=-x">Garis y = -x</option>
+                    <option value="custom">Refleksi terhadap garis y = k</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="customLineGroup" style="display: none;">
+                <label>Masukkan nilai k untuk garis y = k</label>
+                <input type="number" id="customLine" placeholder="Nilai k">
+            </div>
+
+            <div class="form-group" id="translationGroup" style="display: none;">
+                <label>Translasi (a, b)</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="number" id="translateA" placeholder="a" value="2">
+                    <input type="number" id="translateB" placeholder="b" value="3">
+                </div>
+            </div>
+
+            <div class="form-group" id="rotationGroup" style="display: none;">
+                <label>Sudut Rotasi (derajat)</label>
+                <input type="number" id="rotationAngle" placeholder="Sudut (°)" value="90">
+            </div>
+
+            <div class="form-group" id="dilatationGroup" style="display: none;">
+                <label>Faktor Dilatasi (k)</label>
+                <input type="number" id="dilatationFactor" placeholder="Faktor k" value="2" step="0.1">
+            </div>
+
+            <button class="btn btn-primary" onclick="calculateTransform()">🔄 Hitung & Tampilkan</button>
+
+            <div class="result-container" id="resultContainer">
+                <div class="result-text" id="resultText"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>© 2024 - Aplikasi Transformasi Geometri</p>
+        </div>
+    </div>
+
+    <script>
+        let pointCount = 1;
+
+        function addPoint() {
+            pointCount++;
+            const container = document.getElementById('pointsContainer');
+            const pointDiv = document.createElement('div');
+            pointDiv.className = 'point-input';
+            pointDiv.innerHTML = `
+                <span>Titik ${pointCount}:</span>
+                <span>(</span>
+                <input type="number" class="point-x" placeholder="x">
+                <span>,</span>
+                <input type="number" class="point-y" placeholder="y">
+                <span>)</span>
+                <button class="btn btn-remove" onclick="removePoint(this)">Hapus</button>
+            `;
+            container.appendChild(pointDiv);
+        }
+
+        function removePoint(btn) {
+            if (document.querySelectorAll('.point-input').length > 1) {
+                btn.parentElement.remove();
+                updatePointNumbers();
+            }
+        }
+
+        function updatePointNumbers() {
+            const points = document.querySelectorAll('.point-input');
+            points.forEach((point, index) => {
+                point.querySelector('span').textContent = `Titik ${index + 1}:`;
+            });
+            pointCount = points.length;
+        }
+
+        function handleTransformChange() {
+            const type = document.getElementById('transformType').value;
+            document.getElementById('reflectionGroup').style.display = type === 'refleksi' ? 'block' : 'none';
+            document.getElementById('translationGroup').style.display = type === 'translasi' ? 'block' : 'none';
+            document.getElementById('rotationGroup').style.display = type === 'rotasi' ? 'block' : 'none';
+            document.getElementById('dilatationGroup').style.display = type === 'dilatasi' ? 'block' : 'none';
+            document.getElementById('customLineGroup').style.display = 'none';
+        }
+
+        function handleReflectionChange() {
+            const refType = document.getElementById('reflectionType').value;
+            document.getElementById('customLineGroup').style.display = refType === 'custom' ? 'block' : 'none';
+        }
+
+        function getPoints() {
+            const points = [];
+            document.querySelectorAll('.point-input').forEach(pointDiv => {
+                const x = parseFloat(pointDiv.querySelector('.point-x').value) || 0;
+                const y = parseFloat(pointDiv.querySelector('.point-y').value) || 0;
+                points.push({ x, y });
+            });
+            return points;
+        }
+
+        function transformPoints(points, type) {
+            const transformed = [];
+            
+            points.forEach(point => {
+                let newPoint = { x: point.x, y: point.y };
+                
+                if (type === 'translasi') {
+                    const a = parseFloat(document.getElementById('translateA').value) || 0;
+                    const b = parseFloat(document.getElementById('translateB').value) || 0;
+                    newPoint = { x: point.x + a, y: point.y + b };
+                } 
+                else if (type === 'refleksi') {
+                    const refType = document.getElementById('reflectionType').value;
+                    if (refType === 'x') {
+                        newPoint = { x: point.x, y: -point.y };
+                    } else if (refType === 'y') {
+                        newPoint = { x: -point.x, y: point.y };
+                    } else if (refType === 'y=x') {
+                        newPoint = { x: point.y, y: point.x };
+                    } else if (refType === 'y=-x') {
+                        newPoint = { x: -point.y, y: -point.x };
+                    } else if (refType === 'custom') {
+                        const k = parseFloat(document.getElementById('customLine').value) || 0;
+                        newPoint = { x: point.x, y: 2 * k - point.y };
+                    }
+                }
+                else if (type === 'rotasi') {
+                    const angle = parseFloat(document.getElementById('rotationAngle').value) || 0;
+                    const rad = angle * Math.PI / 180;
+                    const cos = Math.cos(rad);
+                    const sin = Math.sin(rad);
+                    newPoint = {
+                        x: Math.round((point.x * cos - point.y * sin) * 100) / 100,
+                        y: Math.round((point.x * sin + point.y * cos) * 100) / 100
+                    };
+                }
+                else if (type === 'dilatasi') {
+                    const k = parseFloat(document.getElementById('dilatationFactor').value) || 1;
+                    newPoint = { x: point.x * k, y: point.y * k };
+                }
+                
+                transformed.push(newPoint);
+            });
+            
+            return transformed;
+        }
+
+        function calculateTransform() {
+            const points = getPoints();
+            const type = document.getElementById('transformType').value;
+            const transformed = transformPoints(points, type);
+            
+            displayResults(points, transformed, type);
+            
+            document.getElementById('resultContainer').style.display = 'block';
+        }
+
+        function displayResults(original, transformed, type) {
+            const resultDiv = document.getElementById('resultText');
+            let html = '<h3>Hasil Transformasi ' + type.charAt(0).toUpperCase() + type.slice(1) + '</h3>';
+            
+            html += '<p><strong>Titik Awal:</strong><br>';
+            original.forEach((p, i) => {
+                html += `Titik ${i + 1}: (${p.x}, ${p.y})<br>`;
+            });
+            html += '</p>';
+            
+            html += '<p><strong>Titik Hasil:</strong><br>';
+            transformed.forEach((p, i) => {
+                html += `Titik ${i + 1}: (${p.x}, ${p.y})<br>`;
+            });
+            html += '</p>';
+            
+            resultDiv.innerHTML = html;
+        }
+
+        // Initialize
+        handleTransformChange();
+    </script>
+</body>
+</html>
